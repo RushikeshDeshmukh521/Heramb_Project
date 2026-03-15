@@ -1,0 +1,103 @@
+<div>
+    <div class="flex justify-between items-center mb-10">
+        <h2 class="text-4xl font-serif gold-text uppercase tracking-tighter text-left">Inquiry Hub</h2>
+        <div class="flex space-x-4">
+            <div class="glass px-6 py-2 border-gold/10 flex items-center space-x-2">
+                <i data-lucide="mail" class="w-4 h-4 text-gold"></i>
+                <span class="text-[10px] uppercase tracking-widest text-gold/60 font-bold">
+                    <%= messages.filter(m => m.status === 'Pending').length %> Pending
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid gap-6">
+        <% if (messages.length === 0) { %>
+            <div class="glass p-20 text-center border-gold/5 italic text-gold/20 font-serif text-2xl">
+                The repository of inquiries is currently vacant.
+            </div>
+        <% } else { %>
+            <% messages.forEach(msg => { %>
+                <div class="glass p-8 border-gold/10 relative overflow-hidden group hover:border-gold/30 transition-all duration-500 text-left animate-fade-in-up">
+                    <% if (msg.status === 'Pending') { %>
+                        <div class="absolute top-0 right-0 w-1 h-full bg-gold shadow-[0_0_15px_rgba(212,175,55,0.5)]"></div>
+                    <% } %>
+
+                    <div class="flex flex-col md:flex-row justify-between items-start mb-6 w-full">
+                        <div class="mb-4 md:mb-0">
+                            <div class="flex items-center space-x-3 mb-1">
+                                <h3 class="text-xl font-serif text-white tracking-wide group-hover:gold-text transition-colors"><%= msg.name %></h3>
+                                <span class="text-[8px] uppercase tracking-[0.2em] px-2 py-0.5 border <%= msg.status === 'Pending' ? 'text-yellow-500 border-yellow-500/20 bg-yellow-500/5' : 'text-green-500 border-green-500/20 bg-green-500/5' %>">
+                                    <%= msg.status %>
+                                </span>
+                            </div>
+                            <p class="text-[10px] flex items-center bg-gold/5 p-1 px-2 border border-gold/5 w-fit">
+                                <i data-lucide="mail" class="w-3 h-3 text-gold/60 mr-2"></i>
+                                <span class="text-gold-light/40 uppercase tracking-widest lowercase"><%= msg.email %></span>
+                            </p>
+                        </div>
+
+                        <div class="flex space-x-4">
+                            <% if (msg.status === 'Pending') { %>
+                                <button onclick="updateInquiryStatus('<%= msg.id %>', 'Replied')" class="flex items-center space-x-2 text-[10px] uppercase tracking-widest bg-green-500/10 text-green-500 p-2 border border-green-500/10 hover:bg-green-500 hover:text-charcoal transition-all font-bold">
+                                    <i data-lucide="check-circle" class="w-[14px] h-[14px]"></i>
+                                    <span>Mark Resolved</span>
+                                </button>
+                            <% } %>
+                            <a href="mailto:<%= msg.email %>?subject=Reply from Harsh Unisex Salon&body=Hello <%= msg.name %>," class="flex items-center space-x-2 bg-gold text-charcoal px-6 py-2 text-[10px] uppercase tracking-widest font-bold hover:bg-gold-light transition-all shadow-lg shadow-gold/5">
+                                <i data-lucide="reply" class="w-4 h-4"></i>
+                                <span>Transmit Reply</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="bg-charcoal/30 p-6 border border-gold/5 relative">
+                        <div class="absolute top-[-10px] left-4 bg-charcoal px-4 text-[8px] uppercase tracking-[0.3em] text-gold/30 italic">Transcript</div>
+                        <p class="text-gold-light/60 font-serif leading-relaxed">
+                            <%= msg.message || msg.text %>
+                        </p>
+                    </div>
+
+                    <div class="mt-6 flex items-center justify-between">
+                        <div class="flex items-center space-x-2 text-[8px] uppercase tracking-widest text-gold/20">
+                            <i data-lucide="clock" class="w-[10px] h-[10px]"></i>
+                            <span>Received: <%= new Date(msg.createdAt).toLocaleString() %></span>
+                        </div>
+                        <button onclick="deleteInquiry('<%= msg.id %>')" class="text-red-500/30 hover:text-red-500 transition-colors">
+                            <i data-lucide="trash-2" class="w-[14px] h-[14px]"></i>
+                        </button>
+                    </div>
+                </div>
+            <% }) %>
+        <% } %>
+    </div>
+</div>
+
+<script>
+    const token = localStorage.getItem('salon_admin_token');
+
+    async function updateInquiryStatus(id, status) {
+        try {
+            const res = await fetch(`/api/admin/inquiries/${id}/status`, {
+                method: 'PUT',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}` 
+                },
+                body: JSON.stringify({ status })
+            });
+            if (res.ok) window.location.reload();
+        } catch (err) { alert('Update failed'); }
+    }
+
+    async function deleteInquiry(id) {
+        if (!confirm('Delete this inquiry?')) return;
+        try {
+            const res = await fetch(`/api/admin/inquiries/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) window.location.reload();
+        } catch (err) { alert('Delete failed'); }
+    }
+</script>

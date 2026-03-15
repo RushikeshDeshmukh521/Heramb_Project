@@ -1,0 +1,81 @@
+<div>
+    <div class="flex justify-between items-center mb-10">
+        <h2 class="text-4xl font-serif gold-text uppercase tracking-tighter text-left">Review Moderation</h2>
+        <div class="px-4 py-2 border border-gold/20 text-gold/40 text-[10px] uppercase tracking-widest font-bold">
+            Pending Curation: <%= reviews.filter(r => !r.isApproved).length %>
+        </div>
+    </div>
+
+    <div class="space-y-6">
+        <% if (reviews.length === 0) { %>
+            <div class="text-center py-20 glass border-gold/10">
+                <i data-lucide="star" class="w-12 h-12 text-gold/10 mx-auto mb-4"></i>
+                <p class="text-gold/40 uppercase tracking-widest text-sm">No reviews found in the registry.</p>
+            </div>
+        <% } else { %>
+            <% reviews.forEach(review => { %>
+                <div class="glass p-6 border-gold/10 relative group overflow-hidden text-left animate-fade-in-up <%= review.isApproved ? 'opacity-60' : '' %>">
+                    <% if (!review.isApproved) { %>
+                        <div class="absolute top-0 left-0 w-1 h-full bg-gold shadow-[0_0_10px_#C7A35D]"></div>
+                    <% } %>
+
+                    <div class="flex justify-between items-start">
+                        <div class="space-y-4 max-w-2xl">
+                            <div class="flex items-center space-x-3">
+                                <div class="flex space-x-1">
+                                    <% for(let i=0; i<5; i++) { %>
+                                        <i data-lucide="star" class="w-3 h-3 <%= i < review.rating ? 'fill-gold text-gold' : 'text-gold/10' %>"></i>
+                                    <% } %>
+                                </div>
+                                <span class="text-white font-bold text-sm"><%= review.User ? review.User.name : 'Anonymous Guest' %></span>
+                                <% if (!review.isApproved) { %>
+                                    <span class="px-2 py-0.5 bg-gold/10 text-gold text-[8px] uppercase font-bold tracking-widest border border-gold/30">Pending</span>
+                                <% } %>
+                            </div>
+                            <p class="text-gray-300 font-light italic text-sm leading-relaxed">"<%= review.comment %>"</p>
+                            <div class="text-[10px] text-gold/30 uppercase tracking-widest">Submitted: <%= new Date(review.createdAt).toLocaleString() %></div>
+                        </div>
+
+                        <div class="flex space-x-2">
+                            <% if (!review.isApproved) { %>
+                                <button onclick="approveReview('<%= review.id %>')" class="p-3 bg-gold text-charcoal hover:bg-gold-light transition-all rounded-full shadow-lg" title="Approve Review">
+                                    <i data-lucide="check" class="w-5 h-5"></i>
+                                </button>
+                            <% } %>
+                            <button onclick="deleteReview('<%= review.id %>')" class="p-3 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all rounded-full border border-red-500/30" title="Delete Permanently">
+                                <i data-lucide="x" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        <% } %>
+    </div>
+</div>
+
+<script>
+    const token = localStorage.getItem('salon_admin_token');
+
+    async function approveReview(id) {
+        try {
+            const res = await fetch(`/api/reviews/approve/${id}`, {
+                method: 'PUT',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) window.location.reload();
+            else alert('Approval failed');
+        } catch (err) { alert('Network error'); }
+    }
+
+    async function deleteReview(id) {
+        if (!confirm('Delete this review permanently?')) return;
+        try {
+            const res = await fetch(`/api/reviews/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) window.location.reload();
+            else alert('Deletion failed');
+        } catch (err) { alert('Network error'); }
+    }
+</script>

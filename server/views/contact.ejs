@@ -1,0 +1,82 @@
+<div class="pt-24 pb-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16 animate-fade-in-up">
+            <h1 class="text-5xl font-serif gold-text mb-6">Get In Touch</h1>
+            <p class="text-gold-light/60 max-w-2xl mx-auto italic uppercase tracking-[0.2em]">We'd love to hear from you. Send us your feedback or queries.</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-16">
+            <div class="space-y-10 animate-slide-in-left">
+                <div class="flex items-start space-x-6 group">
+                    <div class="w-12 h-12 glass flex items-center justify-center border-gold/30 text-gold shrink-0 group-hover:border-gold transition-all">
+                        <i data-lucide="map-pin" class="w-6 h-6"></i>
+                    </div>
+                    <div class="text-left">
+                        <h3 class="text-xl font-serif gold-text mb-2">Our Location</h3>
+                        <p class="text-gold-light/70 leading-relaxed">
+                            Harsh Unisex Salon, Premium Plaza,<br />
+                            Main Street, Sector 18, Noida - 201301
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-start space-x-6 group">
+                    <div class="w-12 h-12 glass flex items-center justify-center border-gold/30 text-gold shrink-0 group-hover:border-gold transition-all">
+                        <i data-lucide="phone" class="w-6 h-6"></i>
+                    </div>
+                    <div class="text-left">
+                        <h3 class="text-xl font-serif gold-text mb-2">Call Us</h3>
+                        <p class="text-gold-light/70">+91 98765 43210</p>
+                        <p class="text-gold-light/70">+91 120 456789</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start space-x-6 group">
+                    <div class="w-12 h-12 glass flex items-center justify-center border-gold/30 text-gold shrink-0 group-hover:border-gold transition-all">
+                        <i data-lucide="mail" class="w-6 h-6"></i>
+                    </div>
+                    <div class="text-left">
+                        <h3 class="text-xl font-serif gold-text mb-2">Email Address</h3>
+                        <p class="text-gold-light/70">hello@harshsalon.com</p>
+                        <p class="text-gold-light/70">support@harshsalon.com</p>
+                    </div>
+                </div>
+            </div>
+
+            <form id="contact-form" class="glass p-10 border-gold/20 space-y-6 animate-slide-in-right">
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="text-left">
+                        <label class="block text-[10px] uppercase tracking-widest text-gold/60 mb-2">Your Name</label>
+                        <input type="text" required class="w-full bg-charcoal/50 border border-gold/20 p-3 outline-none focus:border-gold transition-colors text-white" />
+                    </div>
+                    <div class="text-left">
+                        <label class="block text-[10px] uppercase tracking-widest text-gold/60 mb-2">Email Address</label>
+                        <input type="email" required class="w-full bg-charcoal/50 border border-gold/20 p-3 outline-none focus:border-gold transition-colors text-white" />
+                    </div>
+                </div>
+                <div class="text-left">
+                    <label class="block text-[10px] uppercase tracking-widest text-gold/60 mb-2">Subject</label>
+                    <input type="text" required class="w-full bg-charcoal/50 border border-gold/20 p-3 outline-none focus:border-gold transition-colors text-white" />
+                </div>
+                <div class="text-left">
+                    <label class="block text-[10px] uppercase tracking-widest text-gold/60 mb-2">Your Message</label>
+                    <textarea rows="5" required class="w-full bg-charcoal/50 border border-gold/20 p-3 outline-none focus:border-gold transition-colors text-white"></textarea>
+                </div>
+                <button type="submit" class="w-full py-4 bg-gold text-charcoal font-bold uppercase tracking-widest flex items-center justify-center space-x-2 hover:bg-gold-light transition-all active:scale-95">
+                    <i data-lucide="send" class="w-4.5 h-4.5"></i>
+                    <span>Send Message</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('contact-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = e.target.querySelector('submit');
+        // Logic for form submission (fetch to /api/contact)
+        alert('Thank you for your message. We will get back to you soon.');
+        e.target.reset();
+    });
+</script>

@@ -1,0 +1,92 @@
+<div>
+    <div class="flex justify-between items-center mb-10">
+        <h2 class="text-4xl font-serif gold-text uppercase tracking-tighter text-left">Inventory Dispatch</h2>
+        <div class="flex space-x-4">
+            <div class="glass px-6 py-2 border-gold/10 flex items-center space-x-2">
+                <i data-lucide="clock" class="w-4 h-4 text-gold"></i>
+                <span class="text-[10px] uppercase tracking-widest text-gold/60 font-bold">
+                    <%= orders.filter(o => o.status !== 'Delivered').length %> Active
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass overflow-hidden border-gold/10 shadow-2xl animate-fade-in">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-gold/5 border-b border-gold/10">
+                    <th class="p-5 uppercase tracking-widest text-[10px] text-gold/60 font-bold">Transaction ID</th>
+                    <th class="p-5 uppercase tracking-widest text-[10px] text-gold/60 font-bold">Patron</th>
+                    <th class="p-5 uppercase tracking-widest text-[10px] text-gold/60 font-bold">Valuation</th>
+                    <th class="p-5 uppercase tracking-widest text-[10px] text-gold/60 font-bold">Status</th>
+                    <th class="p-5 uppercase tracking-widest text-[10px] text-gold/60 font-bold text-right">Protocol</th>
+                </tr>
+            </thead>
+            <tbody id="orders-tbody" class="divide-y divide-gold/5">
+                <% if (orders.length === 0) { %>
+                    <tr>
+                        <td colspan="5" class="p-20 text-center italic text-gold/20 font-serif text-xl">No active dispatches found.</td>
+                    </tr>
+                <% } else { %>
+                    <% orders.forEach(order => { %>
+                        <tr class="hover:bg-gold/5 transition-colors group">
+                            <td class="p-5 font-mono text-gold/30 text-xs">#<%= order.id.toString().padStart(5, '0') %></td>
+                            <td class="p-5 text-left">
+                                <div class="text-white font-medium italic"><%= order.customerName || 'Premium Client' %></div>
+                                <div class="text-[9px] text-gold/40 uppercase tracking-widest mt-1"><%= new Date(order.createdAt).toLocaleDateString() %></div>
+                            </td>
+                            <td class="p-5 text-gold font-bold font-serif">₹<%= order.totalAmount %></td>
+                            <td class="p-5 text-left">
+                                <% 
+                                    let statusColor = 'bg-gray-500/20 text-gray-400 border-gray-500/20';
+                                    if (order.status === 'Received') statusColor = 'bg-blue-500/20 text-blue-400 border-blue-500/20';
+                                    if (order.status === 'Processing') statusColor = 'bg-yellow-500/20 text-yellow-400 border-yellow-500/20';
+                                    if (order.status === 'Delivered') statusColor = 'bg-green-500/20 text-green-400 border-green-500/20';
+                                    if (order.status === 'Cancelled') statusColor = 'bg-red-500/20 text-red-400 border-red-500/20';
+                                %>
+                                <span class="px-4 py-1 border rounded-sm text-[8px] font-bold uppercase tracking-[0.2em] <%= statusColor %>">
+                                    <%= order.status %>
+                                </span>
+                            </td>
+                            <td class="p-5 text-right">
+                                <% if (order.status !== 'Delivered') { %>
+                                    <div class="flex justify-end space-x-2">
+                                        <% if (order.status === 'Received') { %>
+                                            <button onclick="updateOrderStatus('<%= order.id %>', 'Processing')" class="text-[9px] uppercase tracking-widest bg-yellow-500/10 text-yellow-500 px-4 py-2 border border-yellow-500/20 hover:bg-yellow-500 hover:text-charcoal transition-all font-bold flex items-center">
+                                                Process <i data-lucide="chevron-right" class="w-3 h-3 ml-1"></i>
+                                            </button>
+                                        <% } %>
+                                        <% if (order.status === 'Processing') { %>
+                                            <button onclick="updateOrderStatus('<%= order.id %>', 'Delivered')" class="text-[9px] uppercase tracking-widest bg-green-500/10 text-green-500 px-4 py-2 border border-green-500/20 hover:bg-green-500 hover:text-charcoal transition-all font-bold flex items-center">
+                                                Dispatch <i data-lucide="truck" class="w-3 h-3 ml-1"></i>
+                                            </button>
+                                        <% } %>
+                                    </div>
+                                <% } %>
+                            </td>
+                        </tr>
+                    <% }) %>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const token = localStorage.getItem('salon_admin_token');
+
+    async function updateOrderStatus(id, status) {
+        try {
+            const res = await fetch(`/api/admin/orders/${id}/status`, {
+                method: 'PUT',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}` 
+                },
+                body: JSON.stringify({ status })
+            });
+            if (res.ok) window.location.reload();
+            else alert('Status update failed');
+        } catch (err) { alert('Network error'); }
+    }
+</script>

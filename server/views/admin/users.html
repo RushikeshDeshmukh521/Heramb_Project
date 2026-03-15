@@ -1,0 +1,76 @@
+<div>
+    <div class="flex justify-between items-center mb-10">
+        <h2 class="text-4xl font-serif gold-text uppercase tracking-tighter text-left">Patron Directory</h2>
+        <div class="glass px-6 py-2 border-gold/10 flex items-center space-x-2">
+            <i data-lucide="users" class="w-4 h-4 text-gold"></i>
+            <span class="text-[10px] uppercase tracking-widest text-gold/60 font-bold"><%= users.length %> Registered</span>
+        </div>
+    </div>
+
+    <div class="glass overflow-hidden border-gold/10 shadow-2xl animate-fade-in">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-gold/5 border-b border-gold/10">
+                    <th class="p-5 uppercase tracking-widest text-[10px] text-gold/60 font-bold">Patron</th>
+                    <th class="p-5 uppercase tracking-widest text-[10px] text-gold/60 font-bold">Contact</th>
+                    <th class="p-5 uppercase tracking-widest text-[10px] text-gold/60 font-bold">Role</th>
+                    <th class="p-5 uppercase tracking-widest text-[10px] text-gold/60 font-bold">Joined</th>
+                    <th class="p-5 uppercase tracking-widest text-[10px] text-gold/60 font-bold text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="users-tbody" class="divide-y divide-gold/5">
+                <% users.forEach(user => { %>
+                    <tr class="hover:bg-gold/5 transition-colors group">
+                        <td class="p-5">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-10 h-10 rounded-full bg-gold/10 border border-gold/20 flex items-center justify-center font-serif text-gold font-bold">
+                                    <%= user.name.charAt(0) %>
+                                </div>
+                                <div class="text-left">
+                                    <div class="text-white font-bold tracking-wide"><%= user.name %></div>
+                                    <div class="text-[10px] text-gold/40 uppercase tracking-widest">UID: <%= user.id %></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="p-5 text-left">
+                            <div class="text-gold-light/60 text-sm lowercase"><%= user.email %></div>
+                            <div class="text-[10px] text-gold/30 mt-1 uppercase tracking-widest"><%= user.phone || 'No Phone' %></div>
+                        </td>
+                        <td class="p-5 text-left">
+                            <span class="px-3 py-1 rounded-sm text-[8px] font-bold uppercase tracking-widest border <%= user.role === 'admin' ? 'bg-gold/20 text-gold border-gold/30' : 'bg-white/5 text-white/40 border-white/10' %>">
+                                <%= user.role %>
+                            </span>
+                        </td>
+                        <td class="p-5 text-gold-light/30 text-[10px] uppercase tracking-widest text-left">
+                            <%= new Date(user.createdAt).toLocaleDateString('en-GB') %>
+                        </td>
+                        <td class="p-5 text-right">
+                            <div class="flex justify-end space-x-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button onclick="deleteUser('<%= user.id %>')" class="p-2 text-red-500/40 hover:text-red-500 transition-colors">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const token = localStorage.getItem('salon_admin_token');
+
+    async function deleteUser(id) {
+        if (!confirm('Permanently remove this user from the directory?')) return;
+
+        try {
+            const res = await fetch(`/api/admin/users/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) window.location.reload();
+            else alert('Operation restricted');
+        } catch (err) { alert('Network error'); }
+    }
+</script>

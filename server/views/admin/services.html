@@ -1,0 +1,200 @@
+<div class="relative">
+    <div class="flex justify-between items-center mb-10">
+        <h2 class="text-4xl font-serif gold-text uppercase tracking-tighter">Services Inventory</h2>
+        <button onclick="openServiceModal()" class="flex items-center space-x-2 bg-gold text-charcoal px-8 py-3 font-bold uppercase tracking-widest hover:shadow-[0_0_20px_rgba(212,175,55,0.3)] transition-all">
+            <i data-lucide="plus" class="w-5 h-5"></i>
+            <span>New Ritual</span>
+        </button>
+    </div>
+
+    <div class="glass overflow-hidden border-gold/10">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-gold/5 border-b border-gold/10">
+                    <th class="p-4 uppercase tracking-widest text-[10px] text-gold/60 font-bold">Preview</th>
+                    <th class="p-4 uppercase tracking-widest text-[10px] text-gold/60 font-bold">Ritual</th>
+                    <th class="p-4 uppercase tracking-widest text-[10px] text-gold/60 font-bold">Category</th>
+                    <th class="p-4 uppercase tracking-widest text-[10px] text-gold/60 font-bold">Audience</th>
+                    <th class="p-4 uppercase tracking-widest text-[10px] text-gold/60 font-bold">Price</th>
+                    <th class="p-4 uppercase tracking-widest text-[10px] text-gold/60 font-bold text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="services-tbody" class="divide-y divide-gold/5">
+                <% services.forEach(service => { %>
+                    <tr class="hover:bg-gold/5 transition-colors group">
+                        <td class="p-4">
+                            <div class="w-12 h-12 bg-charcoal border border-gold/20 overflow-hidden">
+                                <% if (service.image) { %>
+                                    <img src="<%= service.image %>" alt="" class="w-full h-full object-cover" />
+                                <% } else { %>
+                                    <div class="w-full h-full flex items-center justify-center text-gold/20">
+                                        <i data-lucide="scissors" class="w-5 h-5"></i>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </td>
+                        <td class="p-4 font-bold text-white tracking-wide"><%= service.name %></td>
+                        <td class="p-4 text-xs uppercase tracking-widest text-gold-light/60"><%= service.category %></td>
+                        <td class="p-4 text-xs uppercase tracking-widest text-gold-light/60"><%= service.gender %></td>
+                        <td class="p-4 text-gold font-bold">₹<%= service.price %></td>
+                        <td class="p-4 text-right">
+                            <div class="flex justify-end space-x-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button onclick="editService('<%= service.id %>')" class="p-2 text-gold/40 hover:text-gold transition-colors">
+                                    <i data-lucide="edit-2" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="deleteService('<%= service.id %>')" class="p-2 text-red-500/40 hover:text-red-500 transition-colors">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Modal -->
+    <div id="service-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-charcoal/90 backdrop-blur-sm animate-fade-in">
+        <div class="glass w-full max-w-lg p-8 border-gold/20 relative animate-scale-in">
+            <button onclick="closeServiceModal()" class="absolute top-4 right-4 text-gold/60 hover:text-gold">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <h3 id="modal-title" class="text-2xl font-serif gold-text mb-8">Add New Service</h3>
+
+            <form id="service-form" class="space-y-6">
+                <input type="hidden" name="id" id="service-id">
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="col-span-2 text-left">
+                        <label class="block text-[10px] uppercase tracking-widest text-gold/50 mb-2 font-bold">Ritual Name</label>
+                        <input type="text" name="name" required class="w-full bg-gold/5 border border-gold/10 p-3 outline-none focus:border-gold transition-all text-white" />
+                    </div>
+                    <div class="text-left">
+                        <label class="block text-[10px] uppercase tracking-widest text-gold/50 mb-2 font-bold">Price (₹)</label>
+                        <input type="number" name="price" required class="w-full bg-gold/5 border border-gold/10 p-3 outline-none focus:border-gold transition-all text-white" />
+                    </div>
+                    <div class="text-left">
+                        <label class="block text-[10px] uppercase tracking-widest text-gold/50 mb-2 font-bold">Category</label>
+                        <select name="category" class="w-full bg-gold/5 border border-gold/10 p-3 outline-none focus:border-gold transition-all appearance-none text-white">
+                            <option value="Haircut" class="bg-charcoal">Haircut</option>
+                            <option value="Facial" class="bg-charcoal">Facial</option>
+                            <option value="Bridal" class="bg-charcoal">Bridal</option>
+                            <option value="Nails" class="bg-charcoal">Nails</option>
+                        </select>
+                    </div>
+                    <div class="text-left">
+                        <label class="block text-[10px] uppercase tracking-widest text-gold/50 mb-2 font-bold">Gender</label>
+                        <select name="gender" class="w-full bg-gold/5 border border-gold/10 p-3 outline-none focus:border-gold transition-all appearance-none text-white">
+                            <option value="Female" class="bg-charcoal">Female</option>
+                            <option value="Male" class="bg-charcoal">Male</option>
+                            <option value="Unisex" class="bg-charcoal">Unisex</option>
+                        </select>
+                    </div>
+                    <div class="col-span-2 text-left">
+                        <label class="block text-[10px] uppercase tracking-widest text-gold/50 mb-2 font-bold">Description</label>
+                        <textarea name="description" rows="3" class="w-full bg-gold/5 border border-gold/10 p-3 outline-none focus:border-gold transition-all text-white"></textarea>
+                    </div>
+                    <div class="col-span-2 text-left">
+                        <label class="block text-[10px] uppercase tracking-widest text-gold/50 mb-2 font-bold">Image Preview</label>
+                        <div class="flex items-center space-x-4">
+                            <div id="file-name" class="flex-1 bg-gold/5 border border-gold/10 p-3 text-gold/40 text-xs truncate">
+                                No file selected
+                            </div>
+                            <label class="cursor-pointer bg-gold text-charcoal p-3 hover:bg-gold-light transition-all">
+                                <i data-lucide="upload" class="w-5 h-5"></i>
+                                <input type="file" id="service-image" class="hidden" accept="image/*" onchange="document.getElementById('file-name').innerText = this.files[0].name" />
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" id="service-submit" class="w-full py-4 bg-gold text-charcoal font-bold uppercase tracking-widest flex items-center justify-center space-x-2">
+                    <i data-lucide="save" class="w-5 h-5"></i>
+                    <span id="submit-text">Finalize Ritual</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const services = <%- JSON.stringify(services) %>;
+    const token = localStorage.getItem('salon_admin_token');
+
+    function openServiceModal() {
+        document.getElementById('modal-title').innerText = 'Add New Service';
+        document.getElementById('service-form').reset();
+        document.getElementById('service-id').value = '';
+        document.getElementById('service-modal').classList.remove('hidden');
+        document.getElementById('submit-text').innerText = 'Finalize Ritual';
+        lucide.createIcons();
+    }
+
+    function closeServiceModal() {
+        document.getElementById('service-modal').classList.add('hidden');
+    }
+
+    function editService(id) {
+        const service = services.find(s => s.id == id);
+        if (!service) return;
+
+        document.getElementById('modal-title').innerText = 'Edit Ritual';
+        document.getElementById('service-id').value = service.id;
+        document.querySelector('[name="name"]').value = service.name;
+        document.querySelector('[name="price"]').value = service.price;
+        document.querySelector('[name="category"]').value = service.category;
+        document.querySelector('[name="gender"]').value = service.gender;
+        document.querySelector('[name="description"]').value = service.description || '';
+        document.getElementById('submit-text').innerText = 'Save Changes';
+        document.getElementById('service-modal').classList.remove('hidden');
+        lucide.createIcons();
+    }
+
+    async function deleteService(id) {
+        if (!confirm('Are you sure you want to delete this ritual?')) return;
+
+        try {
+            const res = await fetch(`/api/admin/services/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) window.location.reload();
+            else alert('Failed to delete service');
+        } catch (err) {
+            alert('Network error');
+        }
+    }
+
+    document.getElementById('service-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const imageFile = document.getElementById('service-image').files[0];
+        if (imageFile) formData.append('image', imageFile);
+
+        const id = document.getElementById('service-id').value;
+        const method = id ? 'PUT' : 'POST';
+        const url = id ? `/api/admin/services/${id}` : '/api/admin/services';
+
+        const submitBtn = document.getElementById('service-submit');
+        submitBtn.disabled = true;
+        document.getElementById('submit-text').innerText = 'Processing...';
+
+        try {
+            const res = await fetch(url, {
+                method,
+                headers: { 'Authorization': `Bearer ${token}` },
+                body: formData
+            });
+
+            if (res.ok) {
+                window.location.reload();
+            } else {
+                const err = await res.json();
+                alert(err.message || 'Operation failed');
+            }
+        } catch (err) {
+            alert('Network error');
+        } finally {
+            submitBtn.disabled = false;
+        }
+    });
+</script>

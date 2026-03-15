@@ -1,0 +1,45 @@
+<section class="relative h-[80vh] flex items-center justify-center overflow-hidden pt-20">
+    <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1560066984-138dadb4c035?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80')] bg-cover bg-center opacity-40"></div>
+    <div class="relative z-10 text-center px-4">
+        <h1 class="text-6xl md:text-8xl mb-6 gold-text animate-fade-in-up">
+            Harsh Unisex Salon
+        </h1>
+        <p class="text-xl md:text-2xl text-gold-light max-w-2xl mx-auto uppercase tracking-[0.2em] animate-fade-in-up delay-200">
+            Refining Elegance. Redefining Style.
+        </p>
+        <div class="mt-10 animate-fade-in delay-400">
+            <a href="/appointment" class="px-8 py-4 bg-gold text-charcoal font-bold uppercase tracking-widest hover:bg-gold-light transition-colors">
+                Book Appointment
+            </a>
+        </div>
+    </div>
+</section>
+
+<style>
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .animate-fade-in-up {
+        animation: fadeInUp 0.8s ease-out forwards;
+    }
+
+    .animate-fade-in {
+        animation: fadeIn 1s ease-out forwards;
+    }
+
+    .delay-200 { animation-delay: 0.2s; }
+    .delay-400 { animation-delay: 0.4s; }
+</style>

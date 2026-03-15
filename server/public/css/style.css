@@ -1,0 +1,64 @@
+:root {
+  --color-charcoal: #0B0D10;
+  --color-noir: #12161C;
+  --color-gold: #C7A35D;
+  --color-gold-light: #E7CF9A;
+  --color-platinum: #D4DAE4;
+}
+
+body {
+  background-color: var(--color-charcoal);
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(199, 163, 93, 0.12), transparent 30%),
+    radial-gradient(circle at 85% 10%, rgba(212, 218, 228, 0.08), transparent 35%),
+    linear-gradient(160deg, #090B0E 0%, #11161D 45%, #0B0D10 100%);
+  background-attachment: fixed;
+  color: white;
+  font-family: 'Inter', sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Playfair Display', serif;
+}
+
+.glass {
+  background: linear-gradient(145deg, rgba(20, 25, 33, 0.82), rgba(12, 15, 20, 0.84));
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(199, 163, 93, 0.24);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+}
+
+.gold-gradient {
+  background: linear-gradient(135deg, #B88A3B 0%, #E7CF9A 55%, #FAEBC3 100%);
+}
+
+.gold-text {
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  background-image: linear-gradient(120deg, #BD934B 0%, #E7CF9A 50%, #F4E3BC 100%);
+}
+
+.gold-border {
+  border-color: rgba(212, 175, 55, 0.3);
+}
+
+.hover-gold:hover {
+  color: var(--color-gold-light);
+  transition: color 0.3s ease;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-charcoal);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-gold);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-gold-light);
+}

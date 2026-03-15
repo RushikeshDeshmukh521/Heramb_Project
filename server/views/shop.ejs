@@ -1,0 +1,138 @@
+<div class="pt-24 pb-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row justify-between items-center mb-12">
+            <h1 class="text-4xl font-serif gold-text mb-6 md:mb-0">Salon Shop</h1>
+            <div id="category-filters" class="flex flex-wrap gap-2">
+                <!-- Categories will be rendered here -->
+            </div>
+        </div>
+
+        <div id="products-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
+            <!-- Products will be rendered here -->
+        </div>
+
+        <div id="no-products" class="hidden text-center py-32 border border-dashed border-gold/10">
+            <i data-lucide="package" class="w-12 h-12 text-gold/20 mx-auto mb-4"></i>
+            <p id="no-products-msg" class="text-gold/30 uppercase tracking-widest text-sm"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const allProducts = <%- JSON.stringify(products) %>;
+    let currentFilter = 'All';
+
+    const categories = ['All', ...new Set(allProducts.map(p => p.category).filter(Boolean))];
+
+    function renderFilters() {
+        const container = document.getElementById('category-filters');
+        container.innerHTML = categories.map(cat => `
+            <button onclick="setFilter('${cat}')" 
+                class="filter-btn px-4 py-1 text-xs uppercase tracking-widest border transition-all ${currentFilter === cat ? 'bg-gold text-charcoal border-gold' : 'border-gold/30 text-gold/70 hover:border-gold'}">
+                ${cat}
+            </button>
+        `).join('');
+    }
+
+    function setFilter(cat) {
+        currentFilter = cat;
+        renderFilters();
+        renderProducts();
+    }
+
+    function renderProducts() {
+        const container = document.getElementById('products-container');
+        const noProducts = document.getElementById('no-products');
+        const noProductsMsg = document.getElementById('no-products-msg');
+
+        const filtered = currentFilter === 'All' 
+            ? allProducts 
+            : allProducts.filter(p => p.category === currentFilter);
+
+        if (filtered.length === 0) {
+            container.classList.add('hidden');
+            noProducts.classList.remove('hidden');
+            noProductsMsg.innerText = currentFilter === 'All' ? 'No products available yet.' : `No products in "${currentFilter}" category.`;
+        } else {
+            container.classList.remove('hidden');
+            noProducts.classList.add('hidden');
+            
+            container.innerHTML = filtered.map((product, idx) => `
+                <div class="glass group overflow-hidden animate-fade-in-up" style="animation-delay: ${idx * 0.1}s">
+                    <div class="h-80 overflow-hidden relative bg-black/40">
+                        ${(product.imageUrl || product.image || product.image_url) ? `
+                            <img src="${product.imageUrl || product.image || product.image_url}" alt="${product.name}" 
+                                class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700">
+                        ` : `
+                            <div class="w-full h-full flex items-center justify-center">
+                                <i data-lucide="package" class="w-16 h-16 text-gold/20"></i>
+                            </div>
+                        `}
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <button onclick="addToCart(${product.id}, '${product.name}', ${product.price})" 
+                                id="quick-add-${product.id}"
+                                class="quick-add-btn bg-gold text-charcoal px-6 py-2 font-bold uppercase tracking-tighter hover:bg-gold-light transition-all">
+                                Quick Add
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-serif">${product.name}</h3>
+                            <span class="text-gold font-bold">₹${product.price}</span>
+                        </div>
+                        ${product.description ? `<p class="text-gold-light/40 text-xs mb-3 leading-relaxed">${product.description}</p>` : ''}
+                        <div class="flex items-center text-gold/60 text-sm mb-4">
+                            ${[...Array(5)].map((_, i) => `<i data-lucide="star" class="w-3.5 h-3.5 ${i < (product.rating || 5) ? 'fill-gold' : ''}"></i>`).join('')}
+                            ${product.category ? `<span class="ml-2 uppercase tracking-widest text-[10px]">${product.category}</span>` : ''}
+                        </div>
+                        <button onclick="addToCart(${product.id}, '${product.name}', ${product.price})" 
+                            id="add-btn-${product.id}"
+                            class="cart-btn w-full flex items-center justify-center space-x-2 border border-gold/30 py-2 hover:bg-gold/10 transition-colors uppercase tracking-widest text-xs font-bold">
+                            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                            <span>Add to Cart</span>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        updateCartButtons();
+        lucide.createIcons();
+    }
+
+    function addToCart(id, name, price) {
+        let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        const cartId = `product-${id}`;
+        if (!cart.some(item => item.id === cartId)) {
+            cart.push({ id: cartId, name, price, type: 'product' });
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartButtons();
+        }
+    }
+
+    function updateCartButtons() {
+        let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        document.querySelectorAll('.cart-btn').forEach(btn => {
+            const id = parseInt(btn.id.replace('add-btn-', ''));
+            const cartId = `product-${id}`;
+            if (cart.some(item => item.id === cartId)) {
+                btn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i><span>Added to Cart</span>';
+                btn.classList.add('bg-gold/10', 'text-gold');
+                btn.disabled = true;
+                
+                // Also update quick add
+                const quickAdd = document.getElementById(`quick-add-${id}`);
+                if (quickAdd) {
+                    quickAdd.innerText = 'In Cart ✓';
+                    quickAdd.disabled = true;
+                    quickAdd.classList.add('opacity-60');
+                }
+            }
+        });
+        lucide.createIcons();
+    }
+
+    // Initial render
+    renderFilters();
+    renderProducts();
+</script>

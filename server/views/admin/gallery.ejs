@@ -1,0 +1,122 @@
+<div class="space-y-12">
+    <div class="flex justify-between items-center bg-charcoal/50 p-8 border-b border-gold/10">
+        <div class="text-left">
+            <h1 class="text-4xl font-serif gold-text uppercase">Portfolio Manager</h1>
+            <p class="text-gold-light/40 text-xs mt-2 uppercase tracking-widest text-left">Showcase your best transformations</p>
+        </div>
+    </div>
+
+    <!-- Upload Form -->
+    <div class="glass p-10 border-gold/20 animate-fade-in-up">
+        <div class="flex items-center space-x-4 mb-8">
+            <div class="w-10 h-10 bg-gold/10 rounded-full flex items-center justify-center text-gold">
+                <i data-lucide="plus" class="w-5 h-5"></i>
+            </div>
+            <h2 class="text-2xl font-serif text-white">Add New Work</h2>
+        </div>
+
+        <form id="gallery-form" class="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
+            <div class="space-y-2 text-left">
+                <label class="text-[10px] uppercase tracking-tighter text-gold/60 font-bold">Image Title</label>
+                <input type="text" name="title" placeholder="e.g. Royal Bridal Look" class="w-full bg-black/40 border border-gold/20 p-4 text-white focus:border-gold outline-none" />
+            </div>
+            <div class="space-y-2 text-left">
+                <label class="text-[10px] uppercase tracking-tighter text-gold/60 font-bold">Category</label>
+                <select name="category" class="w-full bg-black/40 border border-gold/20 p-4 text-white focus:border-gold outline-none">
+                    <option value="Hair" class="bg-charcoal">Hair</option>
+                    <option value="Skin" class="bg-charcoal">Skin</option>
+                    <option value="Nails" class="bg-charcoal">Nails</option>
+                    <option value="Bridal" class="bg-charcoal">Bridal</option>
+                    <option value="General" class="bg-charcoal" selected>General</option>
+                </select>
+            </div>
+            <div class="space-y-2 text-left">
+                <label class="text-[10px] uppercase tracking-tighter text-gold/60 font-bold">Select Image</label>
+                <input type="file" id="gallery-image" name="image" required class="w-full bg-black/40 border border-gold/20 p-[11px] text-white text-xs file:mr-4 file:py-1 file:px-4 file:border-0 file:text-xs file:font-semibold file:bg-gold file:text-charcoal hover:file:bg-gold-light transition-all" />
+            </div>
+            <button type="submit" id="gallery-submit" class="bg-gold text-charcoal font-bold uppercase tracking-widest h-[58px] transition-all hover:shadow-[0_0_20px_rgba(212,175,55,0.3)] flex items-center justify-center space-x-2">
+                <i data-lucide="upload" class="w-[18px] h-[18px]"></i>
+                <span id="submit-text">Upload</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Gallery Grid -->
+    <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+        <% if (gallery.length === 0) { %>
+            <div class="col-span-full text-center py-32 border-2 border-dashed border-gold/10 rounded-xl">
+                <i data-lucide="image" class="text-gold/20 mx-auto mb-4 w-12 h-12"></i>
+                <p class="text-gold/20 uppercase tracking-[0.6em] text-xs font-bold italic">No pictures in portfolio</p>
+            </div>
+        <% } else { %>
+            <% gallery.forEach(img => { %>
+                <div class="group relative glass border border-gold/10 hover:border-gold/30 transition-all animate-scale-in">
+                    <div class="aspect-square overflow-hidden bg-black/40">
+                        <img src="<%= img.imageUrl %>" alt="<%= img.title %>" class="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity" />
+                    </div>
+                    <div class="p-4 flex justify-between items-start text-left">
+                        <div>
+                            <h3 class="font-bold text-sm tracking-wide text-white"><%= img.title || 'Untitled' %></h3>
+                            <p class="text-[10px] text-gold uppercase tracking-[0.2em]"><%= img.category %></p>
+                        </div>
+                        <button onclick="deleteGalleryItem('<%= img.id %>')" class="p-2 text-red-500/40 hover:text-red-500 hover:bg-red-500/10 transition-all rounded">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            <% }) %>
+        <% } %>
+    </div>
+</div>
+
+<script>
+    const token = localStorage.getItem('salon_admin_token');
+
+    document.getElementById('gallery-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const submitBtn = document.getElementById('gallery-submit');
+        const submitText = document.getElementById('submit-text');
+
+        submitBtn.disabled = true;
+        submitText.innerText = 'Uploading...';
+
+        try {
+            const res = await fetch('/api/gallery', {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` },
+                body: formData
+            });
+
+            if (res.ok) {
+                window.location.reload();
+            } else {
+                alert('Upload failed');
+            }
+        } catch (err) {
+            alert('Network error');
+        } finally {
+            submitBtn.disabled = false;
+            submitText.innerText = 'Upload';
+        }
+    });
+
+    async function deleteGalleryItem(id) {
+        if (!confirm('Remove this image from gallery?')) return;
+
+        try {
+            const res = await fetch(`/api/gallery/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (res.ok) {
+                window.location.reload();
+            } else {
+                alert('Delete failed');
+            }
+        } catch (err) {
+            alert('Network error');
+        }
+    }
+</script>

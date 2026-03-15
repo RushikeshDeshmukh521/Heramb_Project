@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | Harsh Salon</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        charcoal: '#0B0D10',
+                        noir: '#12161C',
+                        gold: '#C7A35D',
+                        'gold-light': '#E7CF9A',
+                        platinum: '#D4DAE4'
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-charcoal text-white min-h-screen flex items-center justify-center px-6">
+    <div class="w-full max-w-md border border-gold/20 bg-black/50 backdrop-blur-xl p-8 md:p-10">
+        <div class="text-center mb-8">
+            <i data-lucide="shield" class="text-gold w-9 h-9 mx-auto mb-3"></i>
+            <h1 class="text-3xl font-serif text-gold tracking-tight">Admin Panel</h1>
+            <p class="text-xs uppercase tracking-[0.25em] text-gold/60 mt-2">Secure Control Access</p>
+        </div>
+
+        <div id="error-box" class="hidden mb-4 border border-red-500/30 bg-red-500/10 text-red-400 text-sm p-3"></div>
+
+        <form id="admin-login-form" class="space-y-5">
+            <div>
+                <label class="block text-[10px] uppercase tracking-[0.2em] text-gold/70 mb-2">Admin Email</label>
+                <input type="email" name="email" required class="w-full bg-charcoal/70 border border-gold/20 p-3 outline-none focus:border-gold" placeholder="admin@harshsalon.com" />
+            </div>
+            <div>
+                <label class="block text-[10px] uppercase tracking-[0.2em] text-gold/70 mb-2">Password</label>
+                <input type="password" name="password" required class="w-full bg-charcoal/70 border border-gold/20 p-3 outline-none focus:border-gold" placeholder="Enter password" />
+            </div>
+            <button id="submit-btn" type="submit" class="w-full py-3 bg-gold text-charcoal font-bold uppercase tracking-[0.2em] hover:opacity-90 transition-opacity">
+                Login to Admin
+            </button>
+        </form>
+
+        <p class="text-xs text-gold/50 text-center mt-6">Use admin credentials to access dashboard modules.</p>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const form = document.getElementById('admin-login-form');
+        const errorBox = document.getElementById('error-box');
+        const submitBtn = document.getElementById('submit-btn');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorBox.classList.add('hidden');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Signing in...';
+
+            const data = Object.fromEntries(new FormData(form));
+
+            try {
+                const res = await fetch('/api/auth/admin-login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await res.json();
+
+                if (!res.ok) {
+                    errorBox.textContent = result.message || 'Admin login failed';
+                    errorBox.classList.remove('hidden');
+                    return;
+                }
+
+                localStorage.setItem('salon_admin_token', result.token);
+                localStorage.setItem('salon_admin_user', JSON.stringify(result.user));
+                window.location.href = '/admin';
+            } catch (err) {
+                errorBox.textContent = 'Network error. Please try again.';
+                errorBox.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Login to Admin';
+            }
+        });
+    </script>
+</body>
+</html>

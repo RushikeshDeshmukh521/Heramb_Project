@@ -1,0 +1,199 @@
+<div class="pt-32 pb-20 min-h-screen bg-charcoal flex items-center justify-center">
+    <!-- Login Form -->
+    <div id="login-container" class="glass p-10 w-full max-w-md border-gold/20 relative overflow-hidden animate-fade-in-up">
+        <div class="absolute top-0 left-0 w-1 h-full bg-gold shadow-[0_0_20px_#C7A35D]"></div>
+        <div class="text-center mb-10">
+            <i data-lucide="scissors" class="text-gold mx-auto mb-4 w-8 h-8"></i>
+            <h2 class="text-3xl font-serif gold-text uppercase tracking-widest">Welcome Back</h2>
+            <p class="text-gold/40 text-xs uppercase tracking-widest mt-2">Sign in to your account</p>
+        </div>
+
+        <div id="login-error" class="hidden mb-6 p-3 bg-red-500/10 border border-red-500/30 text-red-400 text-sm text-center"></div>
+
+        <form id="login-form" class="space-y-6">
+            <div>
+                <label class="block text-[10px] uppercase tracking-widest text-gold/60 mb-2 text-left">Email Address</label>
+                <input type="email" name="email" required class="w-full bg-charcoal/50 border border-gold/20 p-3 outline-none focus:border-gold transition-colors text-white" placeholder="your@email.com" />
+            </div>
+            <div>
+                <label class="block text-[10px] uppercase tracking-widest text-gold/60 mb-2 text-left">Password</label>
+                <div class="relative">
+                    <input type="password" name="password" id="login-pass" required class="w-full bg-charcoal/50 border border-gold/20 p-3 pr-12 outline-none focus:border-gold transition-colors text-white" placeholder="••••••••" />
+                    <button type="button" onclick="togglePass('login-pass')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gold/40 hover:text-gold">
+                        <i data-lucide="eye" class="w-[18px] h-[18px]"></i>
+                    </button>
+                </div>
+            </div>
+            <button type="submit" id="login-submit" class="w-full py-4 bg-gold text-charcoal font-bold uppercase tracking-widest hover:shadow-[0_0_20px_rgba(212,175,55,0.4)] transition-all">
+                Enter Salon
+            </button>
+        </form>
+        <p class="mt-6 text-center text-sm text-gold-light/50">
+            New here? <button onclick="toggleAuth('register')" class="text-gold hover:underline">Create an account</button>
+        </p>
+    </div>
+
+    <!-- Register Form -->
+    <div id="register-container" class="hidden glass p-10 w-full max-w-lg border-gold/20 relative overflow-hidden animate-fade-in-up">
+        <div class="absolute top-0 left-0 w-1 h-full bg-gold shadow-[0_0_20px_#C7A35D]"></div>
+        <div class="text-center mb-10">
+            <i data-lucide="scissors" class="text-gold mx-auto mb-4 w-8 h-8"></i>
+            <h2 class="text-3xl font-serif gold-text uppercase tracking-widest">Join Us</h2>
+            <p class="text-gold/40 text-xs uppercase tracking-widest mt-2">Create your account</p>
+        </div>
+
+        <div id="register-error" class="hidden mb-6 p-3 bg-red-500/10 border border-red-500/30 text-red-400 text-sm text-center"></div>
+
+        <form id="register-form" class="space-y-5">
+            <div class="grid grid-cols-2 gap-4">
+                <div class="text-left">
+                    <label class="block text-[10px] uppercase tracking-widest text-gold/60 mb-2">Full Name</label>
+                    <input type="text" name="name" required class="w-full bg-charcoal/50 border border-gold/20 p-3 outline-none focus:border-gold transition-colors text-white" placeholder="Your Name" />
+                </div>
+                <div class="text-left">
+                    <label class="block text-[10px] uppercase tracking-widest text-gold/60 mb-2">Phone</label>
+                    <input type="tel" name="phone" required class="w-full bg-charcoal/50 border border-gold/20 p-3 outline-none focus:border-gold transition-colors text-white" placeholder="+91 XXXXX XXXXX" />
+                </div>
+            </div>
+            <div class="text-left">
+                <label class="block text-[10px] uppercase tracking-widest text-gold/60 mb-2">Email Address</label>
+                <input type="email" name="email" required class="w-full bg-charcoal/50 border border-gold/20 p-3 outline-none focus:border-gold transition-colors text-white" placeholder="your@email.com" />
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="text-left">
+                    <label class="block text-[10px] uppercase tracking-widest text-gold/60 mb-2">Password</label>
+                    <div class="relative">
+                        <input type="password" name="password" id="reg-pass" required class="w-full bg-charcoal/50 border border-gold/20 p-3 pr-10 outline-none focus:border-gold transition-colors text-white" placeholder="••••••••" />
+                        <button type="button" onclick="togglePass('reg-pass')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gold/40 hover:text-gold">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="text-left">
+                    <label class="block text-[10px] uppercase tracking-widest text-gold/60 mb-2">Confirm Password</label>
+                    <input type="password" name="confirmPassword" required class="w-full bg-charcoal/50 border border-gold/20 p-3 outline-none focus:border-gold transition-colors text-white" placeholder="••••••••" />
+                </div>
+            </div>
+            <button type="submit" id="reg-submit" class="w-full py-4 bg-gold text-charcoal font-bold uppercase tracking-widest hover:shadow-[0_0_20px_rgba(212,175,55,0.4)] transition-all">
+                Create Account
+            </button>
+        </form>
+        <p class="mt-6 text-center text-sm text-gold-light/50">
+            Already have an account? <button onclick="toggleAuth('login')" class="text-gold hover:underline">Log in here</button>
+        </p>
+    </div>
+
+    <!-- Success Message -->
+    <div id="success-container" class="hidden text-center animate-fade-in">
+        <i data-lucide="check-circle" class="text-gold mx-auto mb-6 w-16 h-16"></i>
+        <h2 id="success-message" class="text-3xl font-serif gold-text mb-2"></h2>
+        <p class="text-gold/60">Redirecting you now...</p>
+    </div>
+</div>
+
+<script>
+    function togglePass(id) {
+        const input = document.getElementById(id);
+        const icon = input.nextElementSibling.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.setAttribute('data-lucide', 'eye-off');
+        } else {
+            input.type = 'password';
+            icon.setAttribute('data-lucide', 'eye');
+        }
+        lucide.createIcons();
+    }
+
+    function toggleAuth(type) {
+        if (type === 'register') {
+            document.getElementById('login-container').classList.add('hidden');
+            document.getElementById('register-container').classList.remove('hidden');
+        } else {
+            document.getElementById('register-container').classList.add('hidden');
+            document.getElementById('login-container').classList.remove('hidden');
+        }
+    }
+
+    // Handle Login
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const data = Object.fromEntries(formData);
+        const submitBtn = document.getElementById('login-submit');
+        const errorDiv = document.getElementById('login-error');
+
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Signing In...';
+        errorDiv.classList.add('hidden');
+
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await res.json();
+            if (res.ok) {
+                localStorage.setItem('salon_user', JSON.stringify(result.user));
+                localStorage.setItem('salon_user_token', result.token);
+                window.location.href = '/';
+            } else {
+                errorDiv.innerText = result.message || 'Login failed';
+                errorDiv.classList.remove('hidden');
+            }
+        } catch (err) {
+            errorDiv.innerText = 'Network error. Please try again.';
+            errorDiv.classList.remove('hidden');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerText = 'Enter Salon';
+        }
+    });
+
+    // Handle Register
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const data = Object.fromEntries(formData);
+        const submitBtn = document.getElementById('reg-submit');
+        const errorDiv = document.getElementById('register-error');
+
+        if (data.password !== data.confirmPassword) {
+            errorDiv.innerText = 'Passwords do not match';
+            errorDiv.classList.remove('hidden');
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Creating Account...';
+        errorDiv.classList.add('hidden');
+
+        try {
+            const res = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await res.json();
+            if (res.ok) {
+                document.getElementById('register-container').classList.add('hidden');
+                document.getElementById('success-message').innerText = 'Welcome to Harsh Salon!';
+                document.getElementById('success-container').classList.remove('hidden');
+                
+                localStorage.setItem('salon_user', JSON.stringify(result.user));
+                localStorage.setItem('salon_user_token', result.token);
+                setTimeout(() => window.location.href = '/', 1500);
+            } else {
+                errorDiv.innerText = result.message || 'Registration failed';
+                errorDiv.classList.remove('hidden');
+            }
+        } catch (err) {
+            errorDiv.innerText = 'Network error. Please try again.';
+            errorDiv.classList.remove('hidden');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerText = 'Create Account';
+        }
+    });
+</script>

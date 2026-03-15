@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | Harsh Salon Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        charcoal: '#0B0D10',
+                        noir: '#12161C',
+                        gold: '#C7A35D',
+                        'gold-light': '#E7CF9A',
+                        platinum: '#D4DAE4',
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-charcoal text-white font-sans">
+    <%
+        const adminDescriptions = {
+            'Admin Dashboard': 'Monitor platform health, booking flow, and high-level performance metrics in one place.',
+            'Manage Services': 'Create, update, organize, and refine service offerings shown to salon clients.',
+            'Manage Shop': 'Maintain product catalog, pricing, stock visibility, and merchandising details.',
+            'Manage Appointments': 'Review upcoming bookings, update statuses, and keep scheduling operations smooth.',
+            'Manage Gallery': 'Curate image collections that represent your best styling and bridal transformations.',
+            'Manage Users': 'Track user accounts, review profiles, and maintain a reliable customer database.',
+            'Manage Reviews': 'Moderate client feedback and highlight trusted reviews that improve credibility.',
+            'Manage Orders': 'Process incoming product orders and move each order through fulfillment stages.',
+            'Manage Inquiries': 'Handle contact messages efficiently and respond to client queries promptly.',
+        };
+        const adminDescription = adminDescriptions[title] || 'Use this panel to manage salon operations with speed, clarity, and control.';
+    %>
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-black/50 backdrop-blur-xl border-r border-gold/10 flex flex-col">
+            <div class="p-8 border-b border-gold/10">
+                <a href="/" class="text-xl font-serif gold-text tracking-tighter block">HARSH ADMIN</a>
+            </div>
+            <nav class="flex-1 p-6 space-y-2">
+                <a href="/admin" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gold/10 text-gold/60 hover:text-gold transition-all <%= title === 'Admin Dashboard' ? 'bg-gold/10 text-gold font-bold' : '' %>">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span class="text-sm uppercase tracking-widest">Dashboard</span>
+                </a>
+                <a href="/admin/services" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gold/10 text-gold/60 hover:text-gold transition-all <%= title === 'Manage Services' ? 'bg-gold/10 text-gold font-bold' : '' %>">
+                    <i data-lucide="scissors" class="w-5 h-5"></i>
+                    <span class="text-sm uppercase tracking-widest">Services</span>
+                </a>
+                <a href="/admin/shop" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gold/10 text-gold/60 hover:text-gold transition-all <%= title === 'Manage Shop' ? 'bg-gold/10 text-gold font-bold' : '' %>">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    <span class="text-sm uppercase tracking-widest">Shop</span>
+                </a>
+                <a href="/admin/appointments" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gold/10 text-gold/60 hover:text-gold transition-all <%= title === 'Manage Appointments' ? 'bg-gold/10 text-gold font-bold' : '' %>">
+                    <i data-lucide="calendar" class="w-5 h-5"></i>
+                    <span class="text-sm uppercase tracking-widest">Bookings</span>
+                </a>
+                <a href="/admin/gallery" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gold/10 text-gold/60 hover:text-gold transition-all <%= title === 'Manage Gallery' ? 'bg-gold/10 text-gold font-bold' : '' %>">
+                    <i data-lucide="image" class="w-5 h-5"></i>
+                    <span class="text-sm uppercase tracking-widest">Gallery</span>
+                </a>
+                <a href="/admin/users" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gold/10 text-gold/60 hover:text-gold transition-all <%= title === 'Manage Users' ? 'bg-gold/10 text-gold font-bold' : '' %>">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span class="text-sm uppercase tracking-widest">Users</span>
+                </a>
+            </nav>
+            <div class="p-6 border-t border-gold/10">
+                <button onclick="logoutAdmin()" class="flex items-center space-x-3 p-3 w-full rounded-lg hover:bg-red-500/10 text-red-400/60 hover:text-red-400 transition-all">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                    <span class="text-sm uppercase tracking-widest">Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-10 overflow-y-auto">
+            <section class="mb-8 border border-gold/15 bg-gold/5 rounded-sm p-6">
+                <p class="text-[10px] uppercase tracking-[0.3em] text-gold/60 mb-2">Admin Context</p>
+                <h1 class="text-2xl md:text-3xl font-serif gold-text tracking-tight"><%= title %></h1>
+                <p class="mt-3 text-sm text-gold-light/80 leading-relaxed"><%= adminDescription %></p>
+            </section>
+            <%- body %>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Check if user is admin
+        const adminUserJson = localStorage.getItem('salon_admin_user');
+        const user = adminUserJson ? JSON.parse(adminUserJson) : null;
+        if (!user || user.role !== 'admin') {
+            window.location.href = '/admin/login';
+        }
+
+        function logoutAdmin() {
+            localStorage.removeItem('salon_admin_user');
+            localStorage.removeItem('salon_admin_token');
+            window.location.href = '/admin/login';
+        }
+    </script>
+</body>
+</html>

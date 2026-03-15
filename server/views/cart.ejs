@@ -1,0 +1,191 @@
+<div class="pt-24 pb-20 min-h-screen bg-charcoal">
+    <div class="max-w-5xl mx-auto px-4">
+        <div class="glass border border-gold/20 p-6 md:p-10">
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
+                <div>
+                    <h1 class="text-4xl font-serif gold-text">Your Cart</h1>
+                    <p class="text-xs uppercase tracking-[0.2em] text-gold/50 mt-2">Review products and place your order</p>
+                </div>
+                <a href="/shop" class="inline-flex items-center px-5 py-2 border border-gold/30 text-gold hover:bg-gold/10 transition-all uppercase tracking-widest text-xs font-bold">Continue Shopping</a>
+            </div>
+
+            <div id="empty-state" class="hidden text-center py-14 border border-dashed border-gold/15">
+                <i data-lucide="shopping-cart" class="w-14 h-14 text-gold/20 mx-auto mb-4"></i>
+                <p class="text-gold/40 uppercase tracking-widest text-sm">Your cart is currently empty</p>
+                <a href="/shop" class="inline-block mt-6 px-8 py-3 bg-gold text-charcoal font-bold uppercase tracking-widest text-xs">Go To Shop</a>
+            </div>
+
+            <div id="cart-content" class="space-y-8">
+                <div>
+                    <h2 class="text-xl font-serif text-gold mb-4">Products</h2>
+                    <div id="product-items" class="space-y-3"></div>
+                </div>
+
+                <div id="service-note" class="hidden p-4 border border-yellow-500/30 bg-yellow-500/10 text-yellow-200 text-sm">
+                    Some service items are in your cart. To book services, continue through the appointment flow.
+                    <a href="/appointment" class="underline ml-1">Open Appointment Page</a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-gold/15 pt-6">
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-[0.2em] text-gold/60 mb-2">Shipping Address</label>
+                        <textarea id="shipping-address" rows="4" class="w-full bg-charcoal/70 border border-gold/20 p-3 outline-none focus:border-gold text-white" placeholder="Enter full delivery address"></textarea>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-[0.2em] text-gold/60 mb-2">Payment Method</label>
+                            <select id="payment-method" class="w-full bg-charcoal/70 border border-gold/20 p-3 outline-none focus:border-gold text-white">
+                                <option value="cod">Cash On Delivery</option>
+                                <option value="online">Online Payment</option>
+                            </select>
+                        </div>
+                        <div class="p-4 border border-gold/20 bg-gold/5 flex items-center justify-between">
+                            <span class="text-sm uppercase tracking-widest text-gold/60">Total</span>
+                            <span id="cart-total" class="text-2xl font-serif text-gold">Rs 0</span>
+                        </div>
+                        <button id="place-order-btn" class="w-full py-3 bg-gold text-charcoal font-bold uppercase tracking-[0.2em] hover:opacity-90 transition-opacity">Place Order</button>
+                    </div>
+                </div>
+
+                <div id="checkout-message" class="hidden p-4 border text-sm"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function getCart() {
+        return JSON.parse(localStorage.getItem('cart') || '[]');
+    }
+
+    function splitCartItems() {
+        const cart = getCart();
+        const productItems = cart.filter(item => String(item.id || '').startsWith('product-'));
+        const serviceItems = cart.filter(item => !String(item.id || '').startsWith('product-'));
+        return { productItems, serviceItems };
+    }
+
+    function getProductsTotal(items) {
+        return items.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+    }
+
+    function renderCart() {
+        const { productItems, serviceItems } = splitCartItems();
+        const emptyState = document.getElementById('empty-state');
+        const cartContent = document.getElementById('cart-content');
+        const productContainer = document.getElementById('product-items');
+        const serviceNote = document.getElementById('service-note');
+        const totalEl = document.getElementById('cart-total');
+
+        if (productItems.length === 0 && serviceItems.length === 0) {
+            emptyState.classList.remove('hidden');
+            cartContent.classList.add('hidden');
+            return;
+        }
+
+        emptyState.classList.add('hidden');
+        cartContent.classList.remove('hidden');
+
+        if (productItems.length === 0) {
+            productContainer.innerHTML = '<div class="p-4 border border-gold/15 text-gold/50 text-sm">No product items in cart yet.</div>';
+        } else {
+            productContainer.innerHTML = productItems.map(item => `
+                <div class="flex items-center justify-between p-4 border border-gold/15 bg-gold/5">
+                    <div>
+                        <p class="text-white font-medium">${item.name}</p>
+                        <p class="text-[10px] uppercase tracking-[0.2em] text-gold/40">Product Item</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="text-gold font-bold">Rs ${Number(item.price || 0)}</span>
+                        <button onclick="removeItem('${item.id}')" class="text-red-400 hover:text-red-300 transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        serviceNote.classList.toggle('hidden', serviceItems.length === 0);
+        totalEl.textContent = `Rs ${getProductsTotal(productItems)}`;
+        lucide.createIcons();
+    }
+
+    function removeItem(id) {
+        const cart = getCart().filter(item => String(item.id) !== String(id));
+        localStorage.setItem('cart', JSON.stringify(cart));
+        renderCart();
+    }
+
+    async function placeOrder() {
+        const token = localStorage.getItem('salon_user_token');
+        const { productItems } = splitCartItems();
+        const address = document.getElementById('shipping-address').value.trim();
+        const paymentMethod = document.getElementById('payment-method').value;
+        const msg = document.getElementById('checkout-message');
+        const btn = document.getElementById('place-order-btn');
+
+        msg.classList.add('hidden');
+
+        if (!token) {
+            window.location.href = '/auth';
+            return;
+        }
+
+        if (productItems.length === 0) {
+            msg.className = 'p-4 border text-sm border-yellow-500/30 bg-yellow-500/10 text-yellow-200';
+            msg.textContent = 'No product items available to checkout.';
+            msg.classList.remove('hidden');
+            return;
+        }
+
+        if (!address) {
+            msg.className = 'p-4 border text-sm border-red-500/30 bg-red-500/10 text-red-300';
+            msg.textContent = 'Please enter shipping address.';
+            msg.classList.remove('hidden');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Placing Order...';
+
+        try {
+            const res = await fetch('/api/products/checkout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    items: productItems,
+                    shippingAddress: address,
+                    paymentMethod
+                })
+            });
+
+            const result = await res.json();
+
+            if (!res.ok) {
+                throw new Error(result.message || 'Checkout failed');
+            }
+
+            const remaining = getCart().filter(item => !String(item.id || '').startsWith('product-'));
+            localStorage.setItem('cart', JSON.stringify(remaining));
+
+            msg.className = 'p-4 border text-sm border-green-500/30 bg-green-500/10 text-green-200';
+            msg.textContent = `Order placed successfully. Order ID: ${result.orderId}`;
+            msg.classList.remove('hidden');
+            document.getElementById('shipping-address').value = '';
+            renderCart();
+        } catch (err) {
+            msg.className = 'p-4 border text-sm border-red-500/30 bg-red-500/10 text-red-300';
+            msg.textContent = err.message || 'Network error while placing order.';
+            msg.classList.remove('hidden');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Place Order';
+        }
+    }
+
+    document.getElementById('place-order-btn').addEventListener('click', placeOrder);
+    renderCart();
+</script>

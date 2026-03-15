@@ -1,0 +1,422 @@
+<div class="pt-32 pb-20 min-h-screen bg-charcoal">
+    <div class="max-w-5xl mx-auto px-4">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <div class="animate-fade-in-up">
+                <i data-lucide="scissors" class="text-gold mx-auto mb-4 w-9 h-9"></i>
+                <h1 class="text-6xl font-serif gold-text uppercase tracking-tighter mb-3">Initialize Ritual</h1>
+                <p class="text-gold/40 uppercase tracking-[0.3em] text-xs font-bold">Select services, pick a time, confirm</p>
+            </div>
+        </div>
+
+        <!-- Auth Banner -->
+        <div id="auth-banner" class="hidden mb-8 p-4 border border-gold/20 bg-gold/5 flex flex-col sm:flex-row items-center justify-between gap-4 animate-fade-in">
+            <p class="text-gold/70 text-sm">
+                <span class="text-gold font-bold uppercase tracking-widest text-[10px]">Session Required</span> — Please login to finalize your booking.
+            </p>
+            <div class="flex gap-3">
+                <a href="/auth" class="px-6 py-2 bg-gold text-charcoal font-bold uppercase tracking-widest text-[10px] hover:bg-gold-light transition-all flex items-center gap-2">
+                    <i data-lucide="log-in" class="w-3.5 h-3.5"></i> Login
+                </a>
+            </div>
+        </div>
+
+        <!-- Progress Steps -->
+        <div class="flex justify-center mb-12">
+            <div class="flex items-center max-w-sm w-full">
+                <% ['Services', 'Schedule', 'Payment'].forEach((label, i) => { %>
+                    <div class="flex items-center flex-1">
+                        <div class="flex flex-col items-center">
+                            <div id="step-circle-<%= i+1 %>" class="w-10 h-10 rounded-full flex items-center justify-center border-2 mb-1 transition-all font-bold <%= i === 0 ? 'bg-gold border-gold text-charcoal' : 'border-gold/20 text-gold/30 bg-charcoal' %>">
+                                <%= i + 1 %>
+                            </div>
+                            <span id="step-label-<%= i+1 %>" class="text-[9px] uppercase tracking-widest font-bold <%= i === 0 ? 'text-gold' : 'text-gold/30' %>"><%= label %></span>
+                        </div>
+                        <% if (i < 2) { %>
+                            <div id="step-line-<%= i+1 %>" class="flex-1 h-[2px] mb-5 mx-2 bg-gold/10"></div>
+                        <% } %>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+
+        <!-- Step 1: Select Services -->
+        <div id="step-1" class="step-container animate-fade-in">
+            <div class="flex flex-col md:flex-row gap-8">
+                <div class="flex-1">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-serif gold-text">Choose Services</h2>
+                        <div class="flex gap-2">
+                            <% ['All', 'Male', 'Female'].forEach(g => { %>
+                                <button onclick="setFilter('<%= g %>')" id="filter-<%= g.toLowerCase() %>" 
+                                    class="filter-btn px-4 py-1 text-[10px] uppercase tracking-widest border transition-all <%= g === 'All' ? 'bg-gold text-charcoal border-gold' : 'border-gold/20 text-gold/60 hover:border-gold' %>">
+                                    <%= g %>
+                                </button>
+                            <% }) %>
+                        </div>
+                    </div>
+
+                    <div id="services-grid" class="space-y-2 max-h-[500px] overflow-y-auto pr-2 custom-scroll">
+                        <!-- Services injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Selection Summary -->
+                <div class="md:w-72">
+                    <div class="glass p-6 border-gold/10 sticky top-32">
+                        <h3 class="text-[10px] uppercase tracking-widest text-gold/60 mb-4 font-bold border-b border-gold/10 pb-2">Your Selection</h3>
+                        <div id="selected-list" class="space-y-3 mb-6 min-h-[100px]">
+                            <p class="text-gold/20 text-[10px] uppercase tracking-widest text-center py-6">No rituals chosen</p>
+                        </div>
+                        <div id="total-section" class="border-t border-gold/10 pt-4 mb-6 hidden">
+                            <div class="flex justify-between font-bold mb-1">
+                                <span class="text-gold/40 uppercase tracking-widest text-[10px]">Total</span>
+                                <span id="summary-total" class="text-gold text-xl font-serif">₹0</span>
+                            </div>
+                        </div>
+                        <button onclick="goToStep(2)" id="next-to-schedule" disabled
+                            class="w-full py-4 bg-gold text-charcoal font-bold uppercase tracking-widest text-[10px] flex items-center justify-center gap-2 disabled:opacity-40 hover:shadow-[0_0_15px_rgba(212,175,55,0.4)] transition-all">
+                            Proceed to Schedule <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Schedule -->
+        <div id="step-2" class="step-container hidden animate-fade-in max-w-2xl mx-auto">
+            <h2 class="text-3xl font-serif gold-text mb-8">Select Schedule</h2>
+            <div class="space-y-8">
+                <div>
+                    <label class="block text-[10px] uppercase tracking-widest text-gold/60 mb-3 text-left">Service Date</label>
+                    <div class="relative">
+                        <i data-lucide="calendar" class="absolute left-4 top-1/2 -translate-y-1/2 text-gold/50 w-5 h-5"></i>
+                        <input type="date" id="book-date" min="<%= new Date().toISOString().split('T')[0] %>"
+                            class="w-full bg-charcoal border border-gold/30 p-4 pl-12 outline-none focus:border-gold text-white appearance-none transition-all" />
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[10px] uppercase tracking-widest text-gold/60 mb-3 text-left">Preferred Time Slot</label>
+                    <div id="time-grid" class="grid grid-cols-3 gap-3">
+                        <% ['10:00 AM', '11:00 AM', '12:00 PM', '01:00 PM', '03:00 PM', '04:00 PM', '05:00 PM', '06:00 PM', '07:00 PM'].forEach(time => { %>
+                            <button onclick="setTimeSelection('<%= time %>')" class="time-btn py-3 px-2 border text-[10px] tracking-widest uppercase transition-all border-gold/20 text-gold/60 hover:border-gold/50">
+                                <%= time %>
+                            </button>
+                        <% }) %>
+                    </div>
+                </div>
+                <div class="flex gap-4 pt-4">
+                    <button onclick="goToStep(1)" class="flex-1 py-4 border border-gold/30 text-gold uppercase tracking-widest text-[10px] flex items-center justify-center gap-2 hover:bg-gold/5 transition-all">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i> Back
+                    </button>
+                    <button id="to-payment" disabled onclick="goToStep(3)"
+                        class="flex-1 py-4 bg-gold text-charcoal font-bold uppercase tracking-widest text-[10px] disabled:opacity-50 flex items-center justify-center gap-2">
+                        Move to Payment <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Payment -->
+        <div id="step-3" class="step-container hidden animate-fade-in max-w-2xl mx-auto">
+            <h2 class="text-3xl font-serif gold-text mb-2">Secure Payment</h2>
+            <p class="text-gold/40 text-[10px] uppercase tracking-widest mb-8 text-left">Choose your preferred settlement method</p>
+
+            <div class="glass p-6 border-gold/10 mb-8">
+                <h3 class="text-[10px] uppercase tracking-widest text-gold/40 mb-4 font-bold">Booking Details</h3>
+                <div id="final-summary-items" class="space-y-2 mb-4"></div>
+                <div class="border-t border-gold/10 pt-4 flex justify-between items-center">
+                    <span class="text-gold/60 uppercase tracking-widest text-[10px] font-bold">Total Amount Due</span>
+                    <span id="final-total" class="text-gold text-2xl font-serif font-bold">₹0</span>
+                </div>
+                <div id="final-schedule" class="mt-4 text-[10px] text-gold/30 uppercase tracking-[0.2em] font-bold"></div>
+            </div>
+
+            <div class="space-y-4 mb-10">
+                <button onclick="setPayment('online')" id="pay-online" class="pay-method w-full p-6 border flex items-center justify-between transition-all border-gold/20 bg-transparent">
+                    <div class="flex items-center">
+                        <i data-lucide="credit-card" class="mr-4 text-gold/40 w-6 h-6"></i>
+                        <div class="text-left">
+                            <span class="block font-bold text-gold/60 text-sm tracking-wide">Secure Online Payment</span>
+                            <span class="text-[9px] uppercase tracking-widest text-white/30">UPI, Cards, Net Banking</span>
+                        </div>
+                    </div>
+                    <div class="radio-dot w-4 h-4 rounded-full border-2 border-gold/30"></div>
+                </button>
+                <button onclick="setPayment('at_salon')" id="pay-salon" class="pay-method w-full p-6 border flex items-center justify-between transition-all border-gold bg-gold/10">
+                    <div class="flex items-center">
+                        <i data-lucide="scissors" class="mr-4 text-gold w-6 h-6"></i>
+                        <div class="text-left">
+                            <span class="block font-bold text-white text-sm tracking-wide">Pay After Ritual</span>
+                            <span class="text-[9px] uppercase tracking-widest text-gold/40">Cash or UPI at front desk</span>
+                        </div>
+                    </div>
+                    <div class="radio-dot w-4 h-4 rounded-full border-2 border-gold bg-gold"></div>
+                </button>
+            </div>
+
+            <div class="flex gap-4">
+                <button onclick="goToStep(2)" class="flex-1 py-4 border border-gold/30 text-gold uppercase tracking-widest text-[10px] flex items-center justify-center gap-2 hover:bg-gold/5 transition-all">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i> Adjust Schedule
+                </button>
+                <button onclick="submitBooking()" id="confirm-booking-btn"
+                    class="flex-1 py-4 bg-gold text-charcoal font-bold uppercase tracking-widest text-[10px] flex items-center justify-center hover:shadow-[0_0_20px_rgba(212,175,55,0.4)] transition-all">
+                    Initiate Ritual
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 4: Success -->
+        <div id="step-4" class="step-container hidden animate-fade-in text-center py-10">
+            <div class="w-24 h-24 bg-gold rounded-full flex items-center justify-center mx-auto mb-8 relative">
+                <div class="absolute inset-0 bg-gold rounded-full opacity-25 animate-ping"></div>
+                <i data-lucide="check-circle" class="text-charcoal w-12 h-12 z-10"></i>
+            </div>
+            <h2 class="text-5xl font-serif gold-text mb-4 uppercase tracking-tighter">Confirmed!</h2>
+            <p class="text-gold-light/70 mb-12 max-w-sm mx-auto uppercase tracking-widest text-[11px] leading-relaxed">
+                Your ritual at <span class="text-gold font-bold">Harsh Unisex Salon</span> has been initialized. <br>
+                <span id="success-time-details" class="text-white mt-4 block"></span>
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="/" class="px-10 py-4 bg-gold text-charcoal font-bold uppercase tracking-widest text-[10px] hover:shadow-[0_0_20px_rgba(212,175,55,0.4)] transition-all">
+                    Return Home
+                </a>
+                <a href="/book" class="px-10 py-4 border border-gold/30 text-gold font-bold uppercase tracking-widest text-[10px] hover:bg-gold/5 transition-all">
+                    Schedule Another
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const availableServices = <%- JSON.stringify(services) %>;
+    let selectedServices = [];
+    let currentFilter = 'All';
+    let bookingDate = '';
+    let bookingTime = '';
+    let bookingPayment = 'at_salon';
+    let currentStep = 1;
+
+    function renderServices() {
+        const grid = document.getElementById('services-grid');
+        const filtered = availableServices.filter(s => currentFilter === 'All' || !s.gender || s.gender === currentFilter || s.gender === 'Unisex');
+        
+        grid.innerHTML = filtered.map(s => {
+            const isSelected = selectedServices.some(item => item.id === s.id);
+            return `
+                <button onclick="toggleSelection(${s.id}, '${s.name}', ${s.price})" 
+                    class="w-full flex justify-between items-center p-5 border transition-all text-left group/item ${isSelected ? 'border-gold bg-gold/10' : 'border-gold/10 bg-gold/5 hover:border-gold/30'}">
+                    <div class="flex-1">
+                        <p class="font-bold tracking-widest text-sm uppercase ${isSelected ? 'text-gold' : 'text-white'}">${s.name}</p>
+                        <p class="text-[9px] text-gold/30 uppercase tracking-[0.2em] mt-1">${s.category || 'Harsh Ritual'}</p>
+                    </div>
+                    <div class="flex items-center gap-6">
+                        <span class="text-gold font-serif text-lg font-bold">₹${s.price}</span>
+                        <div class="w-8 h-8 flex items-center justify-center rounded-sm border transition-all ${isSelected ? 'bg-gold border-gold text-charcoal' : 'border-gold/20 text-gold/40 group-hover/item:border-gold/60'}">
+                            <i data-lucide="${isSelected ? 'minus' : 'plus'}" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </button>
+            `;
+        }).join('');
+        lucide.createIcons();
+    }
+
+    function toggleSelection(id, name, price) {
+        const index = selectedServices.findIndex(s => s.id === id);
+        if (index > -1) {
+            selectedServices.splice(index, 1);
+        } else {
+            selectedServices.push({ id, name, price });
+        }
+        renderServices();
+        renderSummary();
+    }
+
+    function renderSummary() {
+        const list = document.getElementById('selected-list');
+        const nextBtn = document.getElementById('next-to-schedule');
+        const totalSection = document.getElementById('total-section');
+        const totalText = document.getElementById('summary-total');
+
+        if (selectedServices.length === 0) {
+            list.innerHTML = '<p class="text-gold/20 text-[10px] uppercase tracking-widest text-center py-10">No rituals chosen</p>';
+            nextBtn.disabled = true;
+            totalSection.classList.add('hidden');
+        } else {
+            const total = selectedServices.reduce((acc, s) => acc + s.price, 0);
+            list.innerHTML = selectedServices.map(s => `
+                <div class="flex justify-between items-center text-[11px] animate-fade-in">
+                    <span class="text-gold/70 truncate flex-1 pr-4 uppercase tracking-tighter italic">${s.name}</span>
+                    <span class="text-gold font-serif">₹${s.price}</span>
+                </div>
+            `).join('');
+            totalText.innerText = `₹${total}`;
+            totalSection.classList.remove('hidden');
+            nextBtn.disabled = false;
+        }
+        lucide.createIcons();
+    }
+
+    function setFilter(gender) {
+        currentFilter = gender;
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.classList.remove('bg-gold', 'text-charcoal', 'border-gold');
+            btn.classList.add('border-gold/20', 'text-gold/60');
+        });
+        document.getElementById(`filter-${gender.toLowerCase()}`).classList.add('bg-gold', 'text-charcoal', 'border-gold');
+        document.getElementById(`filter-${gender.toLowerCase()}`).classList.remove('border-gold/20', 'text-gold/60');
+        renderServices();
+    }
+
+    function goToStep(step) {
+        // Validation
+        if (step === 2 && selectedServices.length === 0) return;
+        if (step === 3 && (!bookingDate || !bookingTime)) return;
+
+        // UI transitions
+        document.querySelectorAll('.step-container').forEach(c => c.classList.add('hidden'));
+        document.getElementById(`step-${step}`).classList.remove('hidden');
+        
+        // Progress bar updates
+        for (let i = 1; i <= 3; i++) {
+            const circle = document.getElementById(`step-circle-${i}`);
+            const label = document.getElementById(`step-label-${i}`);
+            const line = document.getElementById(`step-line-${i}`);
+
+            if (i < step) {
+                circle.innerHTML = '<i data-lucide="check" class="w-5 h-5"></i>';
+                circle.classList.add('bg-gold/20', 'border-gold', 'text-gold');
+                circle.classList.remove('bg-charcoal', 'border-gold/20', 'text-gold/30', 'bg-gold', 'text-charcoal');
+                label.classList.add('text-gold/60');
+                if (line) line.classList.add('bg-gold');
+            } else if (i === step) {
+                circle.innerText = i;
+                circle.classList.add('bg-gold', 'border-gold', 'text-charcoal', 'scale-110');
+                circle.classList.remove('bg-charcoal', 'border-gold/20', 'text-gold/30', 'bg-gold/20', 'text-gold');
+                label.classList.add('text-gold');
+                label.classList.remove('text-gold/30');
+                if (line) line.classList.remove('bg-gold', 'bg-gold/10');
+                if (line) line.classList.add('bg-gold/10');
+            } else {
+                circle.innerText = i;
+                circle.classList.add('bg-charcoal', 'border-gold/20', 'text-gold/30');
+                circle.classList.remove('bg-gold', 'border-gold', 'text-charcoal', 'scale-110', 'bg-gold/20', 'text-gold');
+                label.classList.add('text-gold/30');
+                label.classList.remove('text-gold');
+                if (line) line.classList.add('bg-gold/10');
+            }
+        }
+
+        if (step === 3) {
+            const summaryDiv = document.getElementById('final-summary-items');
+            const total = selectedServices.reduce((acc, s) => acc + s.price, 0);
+            summaryDiv.innerHTML = selectedServices.map(s => `
+                <div class="flex justify-between text-sm">
+                    <span class="text-gold-light/60 font-bold uppercase tracking-widest text-[10px]">${s.name}</span>
+                    <span class="text-gold font-serif">₹${s.price}</span>
+                </div>
+            `).join('');
+            document.getElementById('final-total').innerText = `₹${total}`;
+            document.getElementById('final-schedule').innerText = `${new Date(bookingDate).toLocaleDateString('en-GB')} at ${bookingTime}`;
+        }
+
+        currentStep = step;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        lucide.createIcons();
+    }
+
+    function setTimeSelection(time) {
+        bookingTime = time;
+        document.querySelectorAll('.time-btn').forEach(btn => {
+            btn.classList.remove('bg-gold', 'text-charcoal', 'border-gold', 'font-bold');
+            btn.classList.add('border-gold/20', 'text-gold/60');
+        });
+        event.target.classList.add('bg-gold', 'text-charcoal', 'border-gold', 'font-bold');
+        event.target.classList.remove('border-gold/20', 'text-gold/60');
+        checkScheduleValidity();
+    }
+
+    document.getElementById('book-date').addEventListener('change', (e) => {
+        bookingDate = e.target.value;
+        checkScheduleValidity();
+    });
+
+    function checkScheduleValidity() {
+        document.getElementById('to-payment').disabled = !(bookingDate && bookingTime);
+    }
+
+    function setPayment(method) {
+        bookingPayment = method;
+        document.querySelectorAll('.pay-method').forEach(btn => {
+            btn.classList.add('border-gold/20', 'bg-transparent');
+            btn.classList.remove('border-gold', 'bg-gold/10');
+            btn.querySelector('i').classList.add('text-gold/40');
+            btn.querySelector('i').classList.remove('text-gold');
+            btn.querySelector('.radio-dot').classList.add('border-gold/30');
+            btn.querySelector('.radio-dot').classList.remove('border-gold', 'bg-gold');
+        });
+        const active = document.getElementById(`pay-${method === 'online' ? 'online' : 'salon'}`);
+        active.classList.remove('border-gold/20', 'bg-transparent');
+        active.classList.add('border-gold', 'bg-gold/10');
+        active.querySelector('i').classList.remove('text-gold/40');
+        active.querySelector('i').classList.add('text-gold');
+        active.querySelector('.radio-dot').classList.remove('border-gold/30');
+        active.querySelector('.radio-dot').classList.add('border-gold', 'bg-gold');
+        lucide.createIcons();
+    }
+
+    async function submitBooking() {
+        const token = localStorage.getItem('salon_user_token');
+        if (!token) {
+            document.getElementById('auth-banner').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+        }
+
+        const btn = document.getElementById('confirm-booking-btn');
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<div class="w-5 h-5 border-2 border-charcoal border-t-transparent rounded-full animate-spin"></div>';
+
+        try {
+            const res = await fetch('/api/appointments', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    services: selectedServices,
+                    date: bookingDate,
+                    time: bookingTime,
+                    paymentMethod: bookingPayment,
+                    totalAmount: selectedServices.reduce((acc, s) => acc + s.price, 0)
+                })
+            });
+
+            if (res.ok) {
+                document.getElementById('success-time-details').innerHTML = `Scheduled for <span class="font-serif">${new Date(bookingDate).toLocaleDateString('en-GB')}</span> <br> <span class="gold-text font-serif text-3xl mt-2 block">${bookingTime}</span>`;
+                goToStep(4);
+                // Clear cart if needed
+                localStorage.removeItem('cart');
+            } else {
+                const err = await res.json();
+                alert(err.message || 'Ritual initialization failed. Please try again.');
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        } catch (err) {
+            alert('Transmission error. Please check your connection.');
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    }
+
+    // Initial
+    renderServices();
+    renderSummary();
+    const user = localStorage.getItem('salon_user');
+    if (!user) document.getElementById('auth-banner').classList.remove('hidden');
+</script>
