@@ -127,12 +127,21 @@
                 <p class="text-gold-light/40 uppercase tracking-widest text-[10px]">A glimpse into eternal transformations</p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <% ['bridal-1.jfif', 'bridal-2.jfif', 'bridal-3.jfif', 'bridal-4.jfif', 'bridal-6.jfif', 'bridal-7.jfif', 'bridal-8.jfif', 'bridal-9.jfif'].forEach((img, idx) => { %>
-                <div class="h-80 glass overflow-hidden border border-gold/10 group shadow-2xl hover:scale-[1.02] transition-all duration-700 animate-fade-in-up" style="animation-delay: <%= idx * 0.1 %>s">
-                    <img src="/<%= img %>" alt="Real Bridal Moment" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-1000 scale-110 group-hover:scale-100">
-                    <div class="absolute inset-0 bg-gold/5 group-hover:bg-transparent transition-colors"></div>
-                </div>
-                <% }) %>
+                <% if (gallery && gallery.length > 0) { %>
+                    <% gallery.forEach((img, idx) => { %>
+                        <div class="h-80 glass overflow-hidden border border-gold/10 group shadow-2xl hover:scale-[1.02] transition-all duration-700 animate-fade-in-up" style="animation-delay: <%= idx * 0.1 %>s">
+                            <img src="<%= img.imageUrl %>" alt="<%= img.title || 'Real Bridal Moment' %>" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src=this.src.replace('/uploads/gallery/','/uploads/services/');}" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-1000 scale-110 group-hover:scale-100">
+                            <div class="absolute inset-0 bg-gold/5 group-hover:bg-transparent transition-colors"></div>
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <% ['bridal-1.jfif', 'bridal-2.jfif', 'bridal-3.jfif', 'bridal-4.jfif', 'bridal-6.jfif', 'bridal-7.jfif', 'bridal-8.jfif', 'bridal-9.jfif'].forEach((img, idx) => { %>
+                        <div class="h-80 glass overflow-hidden border border-gold/10 group shadow-2xl hover:scale-[1.02] transition-all duration-700 animate-fade-in-up" style="animation-delay: <%= idx * 0.1 %>s">
+                            <img src="/<%= img %>" alt="Real Bridal Moment" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-1000 scale-110 group-hover:scale-100">
+                            <div class="absolute inset-0 bg-gold/5 group-hover:bg-transparent transition-colors"></div>
+                        </div>
+                    <% }) %>
+                <% } %>
             </div>
         </div>
     </div>

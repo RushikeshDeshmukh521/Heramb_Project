@@ -89,7 +89,8 @@
                 <div class="group animate-fade-in-up" style="animation-delay: ${idx * 0.1}s">
                     <div class="flex flex-col lg:flex-row items-center gap-12 mb-12">
                         <div class="w-full lg:w-1/2 relative overflow-hidden h-[400px]">
-                            <img src="${services[0].imageUrl ? services[0].imageUrl : '/placeholder.png'}" 
+                               <img src="${services[0].image || services[0].imageUrl || '/placeholder.png'}"
+                                   onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='/placeholder.png';}"
                                  class="w-full h-full object-cover opacity-60 grayscale-[50%] group-hover:grayscale-0 transition-all duration-700 hover:scale-105">
                             <div class="absolute inset-0 bg-gradient-to-t from-charcoal via-transparent to-transparent"></div>
                             <div class="absolute bottom-8 left-8">

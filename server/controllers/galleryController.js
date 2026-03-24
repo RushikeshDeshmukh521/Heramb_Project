@@ -15,7 +15,8 @@ exports.uploadGalleryImage = async (req, res) => {
     try {
         if (!req.file) return res.status(400).json({ message: 'Please upload a picture' });
 
-        const imagePath = `/uploads/gallery/${req.file.filename}`;
+        const folder = path.basename(req.file.destination || 'gallery');
+        const imagePath = `/uploads/${folder}/${req.file.filename}`;
         const newImage = await Gallery.create({
             title: req.body.title || '',
             category: req.body.category || 'General',
@@ -34,9 +35,15 @@ exports.deleteGalleryImage = async (req, res) => {
         if (!image) return res.status(404).json({ message: 'Image not found' });
 
         // Delete physical file
-        const filePath = path.join(__dirname, '..', image.imageUrl);
+        const relativeImagePath = image.imageUrl.replace(/^\/+/, '');
+        const filePath = path.join(__dirname, '..', relativeImagePath);
         if (fs.existsSync(filePath)) {
             fs.unlinkSync(filePath);
+        } else {
+            const legacyPath = filePath.replace(`${path.sep}gallery${path.sep}`, `${path.sep}services${path.sep}`);
+            if (fs.existsSync(legacyPath)) {
+                fs.unlinkSync(legacyPath);
+            }
         }
 
         await image.destroy();

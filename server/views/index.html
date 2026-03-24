@@ -15,6 +15,34 @@
     </div>
 </section>
 
+<section class="py-20 bg-charcoal/80 border-t border-gold/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-4xl md:text-5xl font-serif gold-text uppercase tracking-tight">Latest Transformations</h2>
+            <p class="text-gold-light/50 uppercase tracking-[0.3em] text-xs mt-3">Updated from our admin portfolio</p>
+        </div>
+
+        <% if (gallery && gallery.length > 0) { %>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <% gallery.forEach((img, idx) => { %>
+                    <a href="/gallery" class="group block h-80 glass overflow-hidden border border-gold/10 hover:border-gold/40 transition-all duration-500 animate-fade-in-up" style="animation-delay: <%= idx * 0.08 %>s">
+                        <img
+                            src="<%= img.imageUrl %>"
+                            alt="<%= img.title || 'Gallery Work' %>"
+                            onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src=this.src.replace('/uploads/gallery/','/uploads/services/');}"
+                            class="w-full h-full object-cover grayscale-[25%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
+                        />
+                    </a>
+                <% }) %>
+            </div>
+        <% } else { %>
+            <div class="text-center border border-dashed border-gold/20 py-12">
+                <p class="text-gold/50 uppercase tracking-[0.3em] text-xs">Portfolio updates will appear here.</p>
+            </div>
+        <% } %>
+    </div>
+</section>
+
 <style>
     @keyframes fadeInUp {
         from {

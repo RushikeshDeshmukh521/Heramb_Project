@@ -52,7 +52,7 @@
             <% gallery.forEach(img => { %>
                 <div class="group relative glass border border-gold/10 hover:border-gold/30 transition-all animate-scale-in">
                     <div class="aspect-square overflow-hidden bg-black/40">
-                        <img src="<%= img.imageUrl %>" alt="<%= img.title %>" class="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity" />
+                        <img src="<%= img.imageUrl %>" alt="<%= img.title %>" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src=this.src.replace('/uploads/gallery/','/uploads/services/');}" class="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity" />
                     </div>
                     <div class="p-4 flex justify-between items-start text-left">
                         <div>

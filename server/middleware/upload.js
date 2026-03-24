@@ -1,9 +1,20 @@
 const multer = require('multer');
 const path = require('path');
+const fs = require('fs');
 
 // Set storage engine
 const storage = multer.diskStorage({
-    destination: './uploads/services/',
+    destination: function (req, file, cb) {
+        const baseUploadsDir = path.join(__dirname, '..', 'uploads');
+        const routePath = (req.baseUrl || '').toLowerCase();
+
+        // Gallery uploads go to uploads/gallery, others default to uploads/services.
+        const folder = routePath.includes('/gallery') ? 'gallery' : 'services';
+        const targetDir = path.join(baseUploadsDir, folder);
+
+        fs.mkdirSync(targetDir, { recursive: true });
+        cb(null, targetDir);
+    },
     filename: function (req, file, cb) {
         cb(null, file.fieldname + '-' + Date.now() + path.extname(file.originalname));
     }

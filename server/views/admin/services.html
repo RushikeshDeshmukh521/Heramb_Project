@@ -25,7 +25,7 @@
                         <td class="p-4">
                             <div class="w-12 h-12 bg-charcoal border border-gold/20 overflow-hidden">
                                 <% if (service.image) { %>
-                                    <img src="<%= service.image %>" alt="" class="w-full h-full object-cover" />
+                                    <img src="<%= service.image %>" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='/placeholder.png';}" class="w-full h-full object-cover" />
                                 <% } else { %>
                                     <div class="w-full h-full flex items-center justify-center text-gold/20">
                                         <i data-lucide="scissors" class="w-5 h-5"></i>

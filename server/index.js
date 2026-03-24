@@ -25,6 +25,8 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+// Backward-compatible mapping for legacy gallery records saved under the wrong folder.
+app.use('/uploads/gallery', express.static(path.join(__dirname, 'uploads', 'services')));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -60,7 +62,17 @@ app.use('/api/gallery', require('./routes/galleryRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 
 // View Routes
-app.get('/', (req, res) => res.render('index', { title: 'Home' }));
+app.get('/', async (req, res) => {
+    try {
+        const gallery = await Gallery.findAll({
+            order: [['createdAt', 'DESC']],
+            limit: 8
+        });
+        res.render('index', { title: 'Home', gallery });
+    } catch (error) {
+        res.render('index', { title: 'Home', gallery: [] });
+    }
+});
 app.get('/about', (req, res) => res.render('about', { title: 'About' }));
 
 app.get('/services', async (req, res) => {
@@ -101,7 +113,18 @@ app.get('/shop', async (req, res) => {
     }
 });
 app.get('/cart', (req, res) => res.render('cart', { title: 'Cart' }));
-app.get('/bridal', (req, res) => res.render('bridal', { title: 'Bridal' }));
+app.get('/bridal', async (req, res) => {
+    try {
+        const gallery = await Gallery.findAll({
+            order: [['createdAt', 'DESC']],
+            limit: 8
+        });
+
+        res.render('bridal', { title: 'Bridal', gallery });
+    } catch (error) {
+        res.render('bridal', { title: 'Bridal', gallery: [] });
+    }
+});
 app.get('/appointment', (req, res) => res.render('appointment', { title: 'Book Appointment' }));
 app.get('/auth', (req, res) => res.render('auth', { title: 'Login / Register' }));
 app.get('/book', async (req, res) => {

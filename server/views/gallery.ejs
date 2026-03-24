@@ -61,7 +61,7 @@
     function renderGallery() {
         const container = document.getElementById('gallery-container');
         const noGallery = document.getElementById('no-gallery');
-        const filtered = currentFilter === 'All' ? images : images.filter(img => img.category === cat);
+        const filtered = currentFilter === 'All' ? images : images.filter(img => img.category === currentFilter);
 
         if (filtered.length === 0) {
             container.classList.add('hidden');
@@ -72,7 +72,7 @@
             container.innerHTML = filtered.map((img, idx) => `
                 <div class="relative group cursor-pointer break-inside-avoid animate-fade-in" style="animation-delay: ${idx * 0.05}s" onclick="openLightbox(${JSON.stringify(img).replace(/"/g, '&quot;')})">
                     <div class="glass overflow-hidden border border-gold/10 group-hover:border-gold/40 transition-all relative">
-                        <img src="${img.imageUrl}" alt="${img.title}" class="w-full h-auto grayscale-[30%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105">
+                        <img src="${img.imageUrl}" alt="${img.title}" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src=this.src.replace('/uploads/gallery/','/uploads/services/');}" class="w-full h-auto grayscale-[30%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105">
                         <div class="absolute inset-0 bg-gradient-to-t from-charcoal via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                         <div class="absolute bottom-4 left-4 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-4 group-hover:translate-y-0 text-left">
                             <p class="text-gold text-[10px] uppercase tracking-widest font-bold mb-1">${img.category}</p>
@@ -89,7 +89,14 @@
     }
 
     function openLightbox(img) {
-        document.getElementById('lightbox-img').src = img.imageUrl;
+        const lightboxImg = document.getElementById('lightbox-img');
+        lightboxImg.src = img.imageUrl;
+        lightboxImg.onerror = function () {
+            if (!this.dataset.fallback) {
+                this.dataset.fallback = '1';
+                this.src = this.src.replace('/uploads/gallery/', '/uploads/services/');
+            }
+        };
         document.getElementById('lightbox-cat').innerText = img.category;
         document.getElementById('lightbox-title').innerText = img.title;
         document.getElementById('lightbox').classList.remove('hidden');
